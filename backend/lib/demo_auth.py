@@ -1,7 +1,7 @@
 """Local demo sign-in, so the whole app can be tried before Clerk keys exist.
 
-On only when DEMO_AUTH=true AND no Clerk secret is set, so it can never open a deployed app that
-has real accounts. Anyone who can reach the server can pick any persona, admin included: never set
+On only when DEMO_AUTH=true, no Clerk secret is set, AND the app is not running from the hosted image
+(which sets STATIC_DIR). Anyone who can reach the server can pick any persona, admin included: never set
 DEMO_AUTH on a public host. Tokens die with the process.
 """
 
@@ -31,14 +31,14 @@ PERSONAS: dict[str, tuple[str, dict]] = {
 
 
 def demo_enabled() -> bool:
-    return os.environ.get("DEMO_AUTH", "").lower() == "true" and not os.environ.get("CLERK_SECRET_KEY")
+    return os.environ.get("DEMO_AUTH", "").lower() == "true" and not os.environ.get("CLERK_SECRET_KEY") and not os.environ.get("STATIC_DIR")
 
 
 async def seed_personas() -> None:
     for uid, (_, profile) in PERSONAS.items():
         await db.users.update_one({"user_id": uid}, {"$setOnInsert": {
             "user_id": uid, "email": f"{uid.removeprefix('demo_')}@demo.invalid", "verification_status": "none",
-            "requested_role": None, "agency_name": "", "role_chosen": True, "env": "preview",
+            "requested_role": None, "agency_name": "", "role_chosen": True, "env": "demo",
             "created_at": datetime.now(timezone.utc), **profile}}, upsert=True)
 
 

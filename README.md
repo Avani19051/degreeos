@@ -42,10 +42,27 @@ In `backend/.env`. Restart after a change.
 |---|---|
 | `MONGO_URL` | Keeps data. `docker compose up -d` gives you a local MongoDB, or use Atlas |
 | `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Real accounts. Persona sign-in turns off by itself |
-| `ADMIN_EMAIL` | These verified emails become admins at first sign-in |
-| `ANTHROPIC_API_KEY` | Free-form chat. Without it, the chat answers common questions from templates |
+| `ADMIN_EMAIL` | These verified emails become admins at first sign-in, or at the next restart if there is no admin yet |
+| `LLM_API_KEY` | Free-form chat, with a key from any of the providers below. Without it, the chat answers common questions from templates |
+| `LLM_MODEL`, `LLM_PROVIDER`, `LLM_BASE_URL` | Another model, or another provider |
 | `CHAT_DAILY_LIMIT` | The most AI-written answers per day, to cap the cost. Default 300 |
-| `DEMO_AUTH` | Persona sign-in. Never turn it on for a public server |
+| `APP_ORIGINS` | Your own web address, for example `https://degreeos.onrender.com`. Sign-in tokens made for any other site are refused |
+| `DEMO_AUTH` | Persona sign-in for your own computer. The hosted image ignores it |
+
+### Adding an AI key
+
+Put the key in `backend/.env` as `LLM_API_KEY=...`, check it with `cd backend && .venv/bin/python check_llm.py`, then restart. On a host, add it in the host's settings page. Never commit it or paste it into a chat.
+
+| Key from | Starts with | Default model |
+|---|---|---|
+| Google Gemini | `AIza` or `AQ.` | `gemini-3.8-flash` |
+| Groq | `gsk_` | `openai/gpt-oss-120b` |
+| OpenAI | `sk-` | `gpt-6-luna` |
+| Anthropic | `sk-ant-` | `claude-sonnet-5-5` |
+| OpenRouter | `sk-or-` | none, so set `LLM_MODEL` |
+| Anything else that speaks the OpenAI chat format | | Set `LLM_BASE_URL` and `LLM_MODEL` |
+
+The model must support tool calling. Defaults were checked in December 2026; providers retire models, so change `LLM_MODEL` if one stops working. Free plans can have terms that let the provider use what is sent, so read them before inviting real users.
 
 ## How it fits together
 
@@ -53,6 +70,7 @@ In `backend/.env`. Restart after a change.
 React + TypeScript + Vite + Tailwind  ->  FastAPI  ->  MongoDB (or in memory)
                                              |-- lib/finance.py      every figure comes from here
                                              |-- routers/chat.py     chat: read-only tools on top of it
+                                             |-- lib/llm.py          any AI provider
                                              `-- lib/guardrails.py   what the chat will not do
 ```
 
@@ -75,6 +93,21 @@ Visitors who ask their device for less motion get the finished page without it.
 5. **Limits:** 1,000 characters a message, 20 messages a minute per address, and a daily cap on AI answers.
 
 Pattern checks catch the common cases, not every case. Read real conversations during testing and add what they miss to `backend/lib/guardrails.py`.
+
+## Who can do what
+
+| | Visitor | Student, sponsor | Consultant, approved | Admin |
+|---|---|---|---|---|
+| Browse, compare, plan, chat | Yes | Yes | Yes | Yes |
+| Save and open their own analyses | | Yes | Yes | Yes |
+| Client records, notes, client reports | | | Their own only | Can open a report by its link, and that is logged |
+| Approve consultants, change roles, import data, read the log | | | | Yes |
+
+- The server decides, on every request. The role is read from the database each time, never from the sign-in token or the request, so a change takes effect at once.
+- People pick student, sponsor or consultant after signing up. Consultants wait for an admin. Nobody can pick admin.
+- Pausing or removing a consultant closes their client records and client reports straight away. Nothing is deleted, so restoring them brings it all back.
+- The last admin cannot be demoted. Role changes, approvals and admin views of private reports go in the activity log.
+- `backend/tests/test_access.py` tries every protected route as every role. A new route without a rule fails the tests.
 
 ## Put it online
 

@@ -5,6 +5,7 @@ Roles live on the `users` doc (never in tokens, never in request bodies);
 every query is scoped by tenant at the data layer.
 """
 
+import logging
 import os
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -16,7 +17,9 @@ from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 
 from lib.db import db
-from lib.demo_auth import require_user
+from lib.demo_auth import demo_enabled, require_user
+
+log = logging.getLogger("uvicorn.error")
 
 # Highest first; keep `admin` at the top.
 ROLES = ["admin", "consultant", "sponsor", "student"]
@@ -25,7 +28,8 @@ RETIRED_ROLES: dict[str, str] = {}
 RANK = {r: len(ROLES) - i for i, r in enumerate(ROLES)}
 SELF_SELECTABLE = ["student", "sponsor", "consultant"]
 
-ENV = "live" if os.environ.get("CLERK_PUBLISHABLE_KEY", "").startswith("pk_live_") else "preview"
+# Demo personas, Clerk test accounts and live accounts never mix, so a demo admin is not counted as a real one.
+ENV = "demo" if demo_enabled() else "live" if os.environ.get("CLERK_PUBLISHABLE_KEY", "").startswith("pk_live_") else "preview"
 IN_ENV = {"env": {"$in": [ENV, None]}}
 
 
@@ -57,6 +61,26 @@ def _clerk_identity(user_id: str) -> tuple[str, str, bool]:
         for e in emails
     )
     return email, name, is_admin
+
+
+async def promote_first_admin() -> None:
+    """At start-up: if there is no admin yet, an ADMIN_EMAIL person who signed up earlier becomes one.
+
+    Covers adding ADMIN_EMAIL after the first sign-in. It does nothing once an admin exists, so it never undoes a demotion."""
+    admins = {e.strip().lower() for e in os.environ.get("ADMIN_EMAIL", "").split(",") if e.strip()}
+    if not admins or not os.environ.get("CLERK_SECRET_KEY") or await db.users.count_documents({"role": "admin", **IN_ENV}):
+        return
+    async for person in db.users.find(IN_ENV, {"_id": 0, "user_id": 1, "email": 1}):
+        if person.get("email", "").lower() not in admins:
+            continue
+        try:
+            _, _, verified = await run_in_threadpool(_clerk_identity, person["user_id"])
+        except requests.RequestException:
+            log.warning("Could not reach Clerk to check ADMIN_EMAIL. Restart to try again.")
+            return
+        if verified:
+            await db.users.update_one({"user_id": person["user_id"]}, {"$set": {"role": "admin", "role_chosen": True}})
+            await audit({"user_id": "system"}, "role_changed", person["user_id"], "first admin, from ADMIN_EMAIL")
 
 
 async def current_member(user: dict = Depends(require_user)) -> dict:
@@ -94,10 +118,21 @@ def tenant_scope(member: dict) -> dict:
     Students/sponsors/consultants each live in their own workspace
     (tenant_id == their user_id); consultants' client records carry the
     consultant's tenant_id, so workspaces never mix. Admins read platform-wide.
+    Reports about clients need current consultant approval, like the clients themselves.
     """
     if member["role"] == "admin":
         return {}
-    return {"tenant_id": member["user_id"]}
+    return own_scope(member)
+
+
+def own_scope(member: dict) -> dict:
+    """The member's own workspace, for admins too."""
+    scope = {"tenant_id": member["user_id"]}
+    return scope if is_approved_consultant(member) else {**scope, "client_id": None}
+
+
+def is_approved_consultant(member: dict) -> bool:
+    return member["role"] == "consultant" and member.get("verification_status") == "approved"
 
 
 def require_role(*roles: str):
@@ -110,7 +145,7 @@ def require_role(*roles: str):
 
 def require_consultant(member: dict = Depends(current_member)) -> dict:
     """Only an admin-verified consultant may reach client workspaces."""
-    if member["role"] != "consultant" or member.get("verification_status") != "approved":
+    if not is_approved_consultant(member):
         raise HTTPException(status_code=403, detail="Consultant access requires admin verification")
     return member
 

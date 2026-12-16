@@ -9,6 +9,8 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from clerk_auth import clerk_router
+from lib import llm
+from lib.authz import promote_first_admin
 from lib.db import IN_MEMORY, client, db, ensure_indexes
 from lib.demo_auth import demo_enabled, demo_router, seed_personas
 from routers import admin, analyses, catalog, chat, clients, me
@@ -21,8 +23,11 @@ log = logging.getLogger("uvicorn.error")
 async def lifespan(_: FastAPI):
     await ensure_indexes()
     await seed_catalog()
+    await promote_first_admin()
     if IN_MEMORY:
         log.warning("MONGO_URL is not set: using an in-memory database. Data is lost when the server stops.")
+    if problem := llm.problem():
+        log.warning("The chat is using its built-in answers. %s", problem)
     if demo_enabled():
         await seed_personas()
         log.warning("Demo sign-in is ON: anyone who can reach this server can sign in as any persona.")
@@ -33,6 +38,15 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="DegreeOS API", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 api_router = APIRouter(prefix="/api")
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")  # no other site may frame this one
+    return response
 
 
 @api_router.get("/health")

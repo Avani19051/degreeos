@@ -119,9 +119,16 @@ def verify_session_token(token: str) -> dict:
     Never hardcode `iss`: preview uses Clerk's dev host, while production uses `https://<domain>/api/__clerk`."""
     try:
         key = _jwks_client(_secret_key()).get_signing_key_from_jwt(token).key
-        return jwt.decode(token, key=key, algorithms=["RS256"], leeway=5)
+        claims = jwt.decode(token, key=key, algorithms=["RS256"], leeway=5, options={"require": ["exp", "sub"]})
+    except jwt.PyJWKClientConnectionError:  # Clerk is unreachable, which says nothing about this person
+        raise HTTPException(status_code=503, detail="Sign-in is not reachable right now. Try again in a moment.")
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired session")
+    # azp is the site the token was made for. Checked once APP_ORIGINS lists this app's own addresses.
+    origins = {o.strip().rstrip("/") for o in os.environ.get("APP_ORIGINS", "").split(",") if o.strip()}
+    if origins and claims.get("azp") and claims["azp"] not in origins:
+        raise HTTPException(status_code=401, detail="Invalid or expired session")
+    return claims
 
 
 def require_user(request: Request) -> dict:

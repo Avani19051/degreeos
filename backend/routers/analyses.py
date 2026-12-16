@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from lib.authz import audit, current_member, tenant_scope
+from lib.authz import audit, current_member, is_approved_consultant, own_scope, tenant_scope
 from lib.db import db
 from lib.finance import AnalysisInput, AnalysisOutput, compute_analysis
 from models.analysis import Analysis, SaveAnalysisRequest
@@ -31,7 +31,7 @@ async def analyze(body: AnalysisInput):
 @router.get("/analyses", response_model=list[Analysis])
 async def list_analyses(member: dict = Depends(current_member)):
     """Your own workspace only. Admins can open any analysis by id, but this page stays personal."""
-    docs = await db.analyses.find({"tenant_id": member["user_id"]}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    docs = await db.analyses.find(own_scope(member), {"_id": 0}).sort("created_at", -1).to_list(200)
     return [utc_doc(d) for d in docs]
 
 
@@ -42,7 +42,7 @@ async def save_analysis(body: SaveAnalysisRequest, member: dict = Depends(curren
         raise HTTPException(status_code=404, detail="Program not found")
     client_name = None
     if body.client_id:
-        if member["role"] != "consultant" or member.get("verification_status") != "approved":
+        if not is_approved_consultant(member):
             raise HTTPException(status_code=403, detail="Consultant access requires admin verification")
         client = await db.clients.find_one({"id": body.client_id, "tenant_id": member["user_id"]}, {"_id": 0})
         if not client:
@@ -66,12 +66,14 @@ async def get_analysis(analysis_id: str, member: dict = Depends(current_member))
     doc = await db.analyses.find_one({"id": analysis_id, **tenant_scope(member)}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Analysis not found")
+    if doc["tenant_id"] != member["user_id"]:
+        await audit(member, "analysis_viewed_by_admin", analysis_id, f"owner={doc['tenant_id']}")
     return utc_doc(doc)
 
 
 @router.delete("/analyses/{analysis_id}")
 async def delete_analysis(analysis_id: str, member: dict = Depends(current_member)):
-    result = await db.analyses.delete_one({"id": analysis_id, "tenant_id": member["user_id"]})
+    result = await db.analyses.delete_one({"id": analysis_id, **own_scope(member)})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Analysis not found")
     await audit(member, "analysis_deleted", analysis_id)

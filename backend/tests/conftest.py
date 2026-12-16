@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # Set before the app is imported; load_dotenv never overrides these.
-os.environ.update(MONGO_URL=os.environ.get("TEST_MONGO_URL", ""), DB_NAME="degreeos_test", DEMO_AUTH="true", CLERK_PUBLISHABLE_KEY="", CLERK_SECRET_KEY="", ANTHROPIC_API_KEY="")
+os.environ.update(MONGO_URL=os.environ.get("TEST_MONGO_URL", ""), DB_NAME="degreeos_test", DEMO_AUTH="true", CLERK_PUBLISHABLE_KEY="", CLERK_SECRET_KEY="", ANTHROPIC_API_KEY="", LLM_API_KEY="", LLM_MODEL="", LLM_PROVIDER="", LLM_BASE_URL="", CHAT_MODEL="")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

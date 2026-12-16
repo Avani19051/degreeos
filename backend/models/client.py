@@ -3,8 +3,14 @@ user_id) and owner_id, so each consultant's workspace is physically isolated."""
 
 import uuid
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
 class ClientNote(BaseModel):
@@ -29,21 +35,21 @@ class Client(BaseModel):
 
 
 class ClientCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=120)
-    email: str = ""
-    phone: str = ""
-    target_field: str = ""
-    intake_term: str = ""
+    name: Name
+    email: Short = ""
+    phone: Phone = ""
+    target_field: Short = ""
+    intake_term: Short = ""
 
 
 class ClientUpdate(BaseModel):
-    name: str | None = None
-    email: str | None = None
-    phone: str | None = None
-    target_field: str | None = None
-    intake_term: str | None = None
-    status: str | None = None
+    name: Name | None = None
+    email: Short | None = None
+    phone: Phone | None = None
+    target_field: Short | None = None
+    intake_term: Short | None = None
+    status: Literal["active", "archived"] | None = None
 
 
 class NoteCreate(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)
+    text: Note

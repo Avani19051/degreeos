@@ -54,8 +54,6 @@ async def get_client(client_id: str, member: dict = Depends(require_consultant))
 @router.patch("/clients/{client_id}", response_model=Client)
 async def update_client(client_id: str, body: ClientUpdate, member: dict = Depends(require_consultant)):
     updates = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
-    if "status" in updates and updates["status"] not in ("active", "archived"):
-        raise HTTPException(status_code=422, detail="status must be active or archived")
     updates["updated_at"] = datetime.now(timezone.utc)
     doc = await db.clients.find_one_and_update(
         {"id": client_id, "tenant_id": member["user_id"]},
@@ -76,7 +74,7 @@ async def delete_client(client_id: str, member: dict = Depends(require_consultan
 
 @router.post("/clients/{client_id}/notes", response_model=Client)
 async def add_note(client_id: str, body: NoteCreate, member: dict = Depends(require_consultant)):
-    note = {"id": str(uuid4()), "text": body.text.strip(), "created_at": datetime.now(timezone.utc)}
+    note = {"id": str(uuid4()), "text": body.text, "created_at": datetime.now(timezone.utc)}
     doc = await db.clients.find_one_and_update(
         {"id": client_id, "tenant_id": member["user_id"]},
         {"$push": {"notes": note}, "$set": {"updated_at": datetime.now(timezone.utc)}},

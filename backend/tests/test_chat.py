@@ -3,6 +3,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from lib import guardrails as g
+from lib import llm
 from routers import chat
 
 
@@ -70,8 +71,8 @@ def test_scenario_rows_agree_with_payback(api):
     ("will I get the H1B", "promise"), ("fuck you", "abuse"),
 ])
 def test_blocked_messages(api, message, reason, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
-    monkeypatch.setattr(chat, "make_client", lambda: pytest.fail("a blocked message reached the model"))
+    monkeypatch.setenv("LLM_API_KEY", "sk-ant-test")
+    monkeypatch.setattr(llm, "anthropic_client", lambda _: pytest.fail("a blocked message reached the model"))
     assert g.check_input(message).reason == reason
     assert ask(api, message)["mode"] == "guardrail"
 
@@ -116,8 +117,8 @@ def use_model(monkeypatch, *replies):
         sent.append(kw)
         return queue.pop(0)
 
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
-    monkeypatch.setattr(chat, "make_client", lambda: NS(messages=NS(create=create)))
+    monkeypatch.setenv("LLM_API_KEY", "sk-ant-test")
+    monkeypatch.setattr(llm, "anthropic_client", lambda _: NS(messages=NS(create=create)))
     return sent
 
 
@@ -157,15 +158,15 @@ def test_model_never_sees_private_numbers(api, monkeypatch):
 
 
 def test_model_failure_and_daily_limit_fall_back(api, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setenv("LLM_API_KEY", "sk-ant-test")
 
-    def down():
+    def down(_):
         raise RuntimeError("down")
 
-    monkeypatch.setattr(chat, "make_client", down)
+    monkeypatch.setattr(llm, "anthropic_client", down)
     assert ask(api, "is cmu worth it")["mode"] == "template"
     monkeypatch.setenv("CHAT_DAILY_LIMIT", "1")
-    monkeypatch.setattr(chat, "make_client", lambda: pytest.fail("over the daily limit"))
+    monkeypatch.setattr(llm, "anthropic_client", lambda _: pytest.fail("over the daily limit"))
     assert ask(api, "is cmu worth it")["note"] == ""
 
 

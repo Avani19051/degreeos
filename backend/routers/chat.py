@@ -1,11 +1,10 @@
 """The chatbot. It explains numbers; it never makes them.
 
-Every figure comes from a tool: the catalog or the finance engine. With ANTHROPIC_API_KEY set, a
+Every figure comes from a tool: the catalog or the finance engine. With an AI key set (lib/llm.py), a
 language model chooses the tools and writes the reply, and the reply is thrown away if it holds a
 figure no tool returned. Without a key, or after a rejected reply, templates answer from the same tools.
 """
 
-import json
 import logging
 import os
 import re
@@ -16,6 +15,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
+from lib import llm
 from lib.db import db
 from lib.finance import AnalysisInput, compute_analysis
 from lib.guardrails import check_input, check_output, clean_history, redact, tidy
@@ -74,7 +74,10 @@ def limit(request: Request) -> None:
 
 def model_allowed() -> bool:
     """A daily ceiling on paid model answers, so nobody can run up the bill. Templates carry on after it."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    try:
+        if llm.settings() is None:
+            return False
+    except llm.SetupError:  # reported at start-up
         return False
     today = date.today()
     if _model_use["day"] != today:
@@ -401,12 +404,6 @@ async def template(req: ChatIn, tools: Tools) -> str:
 
 
 # --- language model ---
-def make_client():
-    import anthropic
-
-    return anthropic.AsyncAnthropic(api_key=os.environ["ANTHROPIC_API_KEY"], timeout=40, max_retries=1)
-
-
 async def ask_model(req: ChatIn, tools: Tools) -> str:
     messages = [t.model_dump() for t in req.history]
     while messages and messages[0]["role"] != "user":
@@ -419,15 +416,7 @@ async def ask_model(req: ChatIn, tools: Tools) -> str:
         screen += " The student typed their own numbers into the planner. Use program_id \"screen\" for them."
     if req.compare_ids:
         screen += f" Their compare list: {', '.join(req.compare_ids)}."
-    specs = [{"name": n, "description": d, "input_schema": {"type": "object", "properties": p, "required": r}} for n, (d, p, r) in SCHEMAS.items()]
-    client = make_client()
-    for _ in range(6):
-        reply = await client.messages.create(model=os.environ.get("CHAT_MODEL") or "claude-sonnet-5-5", max_tokens=900, system=SYSTEM + screen, tools=specs, messages=messages)
-        if reply.stop_reason != "tool_use":
-            return "".join(b.text for b in reply.content if b.type == "text").strip()
-        messages.append({"role": "assistant", "content": reply.content})
-        messages.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": b.id, "content": json.dumps(await tools.call(b.name, dict(b.input)))} for b in reply.content if b.type == "tool_use"]})
-    raise RuntimeError("the model did not finish")
+    return await llm.run(SYSTEM + screen, messages, SCHEMAS, tools.call)
 
 
 @router.post("/chat", response_model=ChatOut)
@@ -451,8 +440,8 @@ async def chat(req: ChatIn, request: Request):
                 return ChatOut(answer=answer, mode="model", links=list(tools.links.values())[:3], sources=list(tools.sources.values())[:6], note=privacy)
             log.warning("chat answer rejected: untraced figures %s, rules %s", bad, broken)
             note = "My first answer did not pass our checks, so this one comes straight from the calculator."
-        except Exception:
-            log.exception("chat model call failed")
+        except Exception as e:
+            log.warning("chat model call failed: %s: %s", type(e).__name__, str(e)[:300])
             note = "The AI model is not available right now, so this comes straight from the calculator."
     tools = Tools(req)
     return ChatOut(answer=await template(req, tools), mode="template", links=list(tools.links.values())[:3], sources=list(tools.sources.values())[:6], note=" ".join(x for x in (privacy, note) if x))

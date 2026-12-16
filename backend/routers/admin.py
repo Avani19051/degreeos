@@ -231,7 +231,11 @@ async def consultant_decision(user_id: str, body: DecisionIn, admin: dict = Depe
         raise HTTPException(status_code=404, detail="Not found")
     if effective_role(target.get("role")) == "admin":
         raise HTTPException(status_code=403, detail="Administrators cannot be changed here")
+    if target.get("requested_role") != "consultant" and effective_role(target.get("role")) != "consultant":
+        raise HTTPException(status_code=409, detail="This person has not applied to be a consultant")
     role, status = DECISIONS[body.decision]
+    if body.decision == "reject" and effective_role(target.get("role")) != "consultant":
+        role = effective_role(target.get("role"))  # a sponsor whose application is turned down is still a sponsor
     await db.users.update_one({"user_id": user_id}, {"$set": {"role": role, "verification_status": status}})
     await audit(admin, f"consultant_{body.decision}", user_id,
                 f"{target.get('email', '')} -> role={role}, status={status}" + (f"; note={body.note}" if body.note else ""))
@@ -272,6 +276,14 @@ async def set_role(user_id: str, body: RoleIn, admin: dict = Depends(require_rol
     if (effective_role(target.get("role")) == "admin" and body.role != "admin"
             and await db.users.count_documents({"role": "admin", **IN_ENV}) <= 1):
         raise HTTPException(status_code=409, detail="Keep at least one admin")
-    await db.users.update_one({"user_id": user_id}, {"$set": {"role": body.role}})
+    if body.role == effective_role(target.get("role")):
+        return {"user_id": user_id, "role": body.role}
+    update = {"role": body.role, "role_chosen": True}
+    # Approval follows the role: an admin making someone a consultant approves them, and leaving the role ends it.
+    if body.role == "consultant":
+        update |= {"verification_status": "approved", "requested_role": "consultant"}
+    elif target.get("verification_status") in ("approved", "suspended"):
+        update |= {"verification_status": "none", "requested_role": None}
+    await db.users.update_one({"user_id": user_id}, {"$set": update})
     await audit(admin, "role_changed", user_id, f"{target.get('email', '')} -> role={body.role}")
     return {"user_id": user_id, "role": body.role}
