@@ -9,16 +9,5 @@ services:
     envVars:
       - key: DEMO_AUTH
         value: "false"
-      # Leave any of these empty and the app still runs. See "Put it online" in the README.
-      - key: MONGO_URL
-        sync: false
-      - key: LLM_API_KEY
-        sync: false
-      - key: CLERK_PUBLISHABLE_KEY
-        sync: false
-      - key: CLERK_SECRET_KEY
-        sync: false
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: APP_ORIGINS
-        sync: false
+      # Nothing else is needed to start. Add keys later in the service's Environment tab: LLM_API_KEY for free-form chat,
+      # and MONGO_URL, CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, ADMIN_EMAIL and APP_ORIGINS for real accounts.

@@ -121,7 +121,11 @@ Pattern checks catch the common cases, not every case. Read real conversations d
 
 ## Put it online
 
-The `Dockerfile` builds one image that serves the site and the API. On [Render](https://render.com): New, Blueprint, pick this repository. It reads `render.yaml`. With no keys, visitors can browse, compare, plan and chat, but not sign in or save.
+The `Dockerfile` builds one image that serves the site and the API.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Avani19051/degreeos)
+
+Click the button, sign in to Render and approve. It reads `render.yaml`, and no keys are needed to start: visitors can browse, compare, plan and chat, but not sign in or save. Add keys later in the service's Environment tab. On the free plan the site sleeps after 15 quiet minutes and takes about a minute to wake.
 
 For accounts, add the Clerk keys and `MONGO_URL` together. Without a database, saved work is lost each time the server restarts. [docs/USER_TESTING.md](docs/USER_TESTING.md) is a plan for a first test with real students.
 
