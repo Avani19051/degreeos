@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from clerk_auth import clerk_router
 from lib import llm
@@ -80,3 +80,9 @@ if os.environ.get("STATIC_DIR"):
         if path.startswith("assets/"):
             raise HTTPException(status_code=404, detail="Not found")
         return FileResponse(site / "index.html", headers={"Cache-Control": "no-cache"})
+else:
+
+    @app.get("/", include_in_schema=False)
+    def local_app():
+        """On your own computer the app runs on its own port, so send people who open the backend there."""
+        return RedirectResponse("http://localhost:3000")

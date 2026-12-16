@@ -176,3 +176,8 @@ def test_import_rejects_bad_rows_as_a_whole(api, as_):
     assert {e["field"] for e in errors} == {"tuition_total_usd", "avg_starting_salary_usd"}
     assert api.get("/api/health").json()["programs"] == before
     assert upload(admin, "programs", "x", name="data.txt").status_code == 400
+
+
+def test_opening_the_backend_leads_to_the_app(api):
+    r = api.get("/", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "http://localhost:3000")

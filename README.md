@@ -19,8 +19,16 @@ Helps Indian students work out whether a US master's is worth the loan: the full
 You need Python 3.11+ and Node 20.19+. On macOS, Linux or WSL:
 
 ```bash
-./start.sh        # then open http://localhost:3000
+./start.sh
 ```
+
+**The app opens at http://localhost:3000**
+
+| Address | What it is |
+|---|---|
+| http://localhost:3000 | The app. Open this one |
+| http://localhost:8001 | The backend. It sends you to the app |
+| http://localhost:8001/api/docs | Every API call, to read and try |
 
 Windows PowerShell, in two terminals:
 
@@ -31,6 +39,8 @@ cd backend; copy .env.example .env; python -m venv .venv; .venv\Scripts\pip inst
 ```powershell
 cd frontend; npm ci; npm run dev
 ```
+
+Then open http://localhost:3000.
 
 No keys are needed. You sign in by picking a persona, and data lives in memory until the server stops.
 
