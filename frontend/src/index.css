@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Sora Variable', sans-serif;
+    --font-sans: 'Instrument Sans Variable', sans-serif;
+    --font-mono: 'JetBrains Mono Variable', monospace;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* DegreeOS identity: obsidian + emerald fintech, dark by default (identical in
+   :root and .dark so the app renders the same either way). */
+:root {
+    --background: #090D16;
+    --foreground: #F8FAFC;
+    --card: #0F172A;
+    --card-foreground: #F1F5F9;
+    --popover: #131F37;
+    --popover-foreground: #FFFFFF;
+    --primary: #0F766E;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1E293B;
+    --secondary-foreground: #E2E8F0;
+    --muted: #111C2E;
+    --muted-foreground: #94A3B8;
+    --accent: #10B981;
+    --accent-foreground: #042F2E;
+    --destructive: #EF4444;
+    --border: #1E293B;
+    --input: #1E293B;
+    --ring: #10B981;
+    --chart-1: #10B981;
+    --chart-2: #0F766E;
+    --chart-3: #38BDF8;
+    --chart-4: #FBBF24;
+    --chart-5: #F87171;
+    --radius: 0.75rem;
+    --sidebar: #0F172A;
+    --sidebar-foreground: #F1F5F9;
+    --sidebar-primary: #0F766E;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #111C2E;
+    --sidebar-accent-foreground: #F1F5F9;
+    --sidebar-border: #1E293B;
+    --sidebar-ring: #10B981;
+}
+
+.dark {
+    --background: #090D16;
+    --foreground: #F8FAFC;
+    --card: #0F172A;
+    --card-foreground: #F1F5F9;
+    --popover: #131F37;
+    --popover-foreground: #FFFFFF;
+    --primary: #0F766E;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1E293B;
+    --secondary-foreground: #E2E8F0;
+    --muted: #111C2E;
+    --muted-foreground: #94A3B8;
+    --accent: #10B981;
+    --accent-foreground: #042F2E;
+    --destructive: #EF4444;
+    --border: #1E293B;
+    --input: #1E293B;
+    --ring: #10B981;
+    --chart-1: #10B981;
+    --chart-2: #0F766E;
+    --chart-3: #38BDF8;
+    --chart-4: #FBBF24;
+    --chart-5: #F87171;
+    --sidebar: #0F172A;
+    --sidebar-foreground: #F1F5F9;
+    --sidebar-primary: #0F766E;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #111C2E;
+    --sidebar-accent-foreground: #F1F5F9;
+    --sidebar-border: #1E293B;
+    --sidebar-ring: #10B981;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+  h1, h2, h3 {
+    @apply font-heading tracking-tight;
+    }
+}
+
+@layer components {
+  .glass-nav {
+    @apply border-b border-slate-800/80 bg-[#090D16]/85 shadow-md backdrop-blur-xl;
+  }
+  .overline-label {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground;
+  }
+  .num {
+    @apply font-mono font-semibold tabular-nums;
+  }
+  .badge-demo {
+    @apply shrink-0 whitespace-nowrap rounded border border-amber-500/30 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-300;
+  }
+  .badge-verified {
+    @apply shrink-0 whitespace-nowrap rounded border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-300;
+  }
+  .badge-stem {
+    @apply rounded border border-cyan-500/30 bg-cyan-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-cyan-300;
+  }
+  .badge-opt {
+    @apply rounded border border-indigo-500/30 bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-indigo-300;
+  }
+  .glow-hero {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 70%),
+      radial-gradient(circle at 50% 20%, rgba(15, 118, 110, 0.25) 0%, rgba(9, 13, 22, 1) 80%);
+  }
+}
+
+/* Branded report: a light print sheet inside the dark app; print shows only the sheet. */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+  }
+}

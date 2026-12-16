@@ -1,0 +1,8 @@
+# A local MongoDB, so data survives restarts: docker compose up -d
+# then set MONGO_URL=mongodb://localhost:27017 in backend/.env
+services:
+  mongo:
+    image: mongo:8
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: [mongo:/data/db]
+volumes: { mongo: {} }

@@ -1,0 +1,394 @@
+{
+ "intake": "2027-28",
+ "checked": "2026-12-16",
+ "universities": [
+  {
+   "code": "CMU",
+   "name": "Carnegie Mellon University",
+   "city": "Pittsburgh",
+   "state": "Pennsylvania",
+   "type": "private"
+  },
+  {
+   "code": "NEU",
+   "name": "Northeastern University",
+   "city": "Boston",
+   "state": "Massachusetts",
+   "type": "private"
+  },
+  {
+   "code": "USC",
+   "name": "University of Southern California",
+   "city": "Los Angeles",
+   "state": "California",
+   "type": "private"
+  },
+  {
+   "code": "UIUC",
+   "name": "University of Illinois Urbana-Champaign",
+   "city": "Urbana-Champaign",
+   "state": "Illinois",
+   "type": "public"
+  },
+  {
+   "code": "GATECH",
+   "name": "Georgia Institute of Technology",
+   "city": "Atlanta",
+   "state": "Georgia",
+   "type": "public"
+  },
+  {
+   "code": "ASU",
+   "name": "Arizona State University",
+   "city": "Tempe",
+   "state": "Arizona",
+   "type": "public"
+  },
+  {
+   "code": "USF",
+   "name": "University of San Francisco",
+   "city": "San Francisco",
+   "state": "California",
+   "type": "private"
+  }
+ ],
+ "programs": [
+  {
+   "code": "CMU_MSCS",
+   "university": "CMU",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 16,
+   "terms": 3,
+   "tuition_total_usd": 99970,
+   "living_monthly_usd": 3427,
+   "health_insurance_annual_usd": 3923,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": false,
+   "estimated": [],
+   "published_tuition_years": [],
+   "caveat": "Three terms is our assumption. Confirm the length with the department.",
+   "sources": [
+    {
+     "title": "MCS graduate cost of attendance 2026-27",
+     "url": "https://www.cmu.edu/sfs/tuition/graduate/mcs.html"
+    },
+    {
+     "title": "SCS graduate cost of attendance 2026-27",
+     "url": "https://www.cmu.edu/sfs/tuition/graduate/scs.html"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  },
+  {
+   "code": "CMU_MSML",
+   "university": "CMU",
+   "name": "MS Machine Learning",
+   "field": "Artificial Intelligence",
+   "duration_months": 16,
+   "terms": 3,
+   "tuition_total_usd": 99970,
+   "living_monthly_usd": 3427,
+   "health_insurance_annual_usd": 3923,
+   "salary_usd": 85660,
+   "occupation": "data scientist",
+   "length_confirmed": false,
+   "estimated": [],
+   "published_tuition_years": [],
+   "caveat": "Three terms is our assumption. Confirm the length with the department.",
+   "sources": [
+    {
+     "title": "MCS graduate cost of attendance 2026-27",
+     "url": "https://www.cmu.edu/sfs/tuition/graduate/mcs.html"
+    },
+    {
+     "title": "SCS graduate cost of attendance 2026-27",
+     "url": "https://www.cmu.edu/sfs/tuition/graduate/scs.html"
+    },
+    {
+     "title": "MS in Machine Learning: admitted student information",
+     "url": "https://ml.cmu.edu/prospective-students/admitted-ms-student-information"
+    },
+    {
+     "title": "Local wages: data scientists",
+     "url": "https://www.onetonline.org/link/localwages/15-2051.00"
+    }
+   ]
+  },
+  {
+   "code": "NEU_MSCS",
+   "university": "NEU",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 67299,
+   "living_monthly_usd": 3214,
+   "health_insurance_annual_usd": 4208,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": true,
+   "estimated": [
+    "insurance"
+   ],
+   "published_tuition_years": [],
+   "caveat": "",
+   "sources": [
+    {
+     "title": "Estimate of expenses for I-20 requests 2026-27",
+     "url": "https://international.northeastern.edu/ogs/new-students/i-20-ds-2019-application/estimate-of-expenses-for-i-20-requests-2026-2027/"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  },
+  {
+   "code": "NEU_MSDS",
+   "university": "NEU",
+   "name": "MS Data Science",
+   "field": "Data Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 69824,
+   "living_monthly_usd": 3214,
+   "health_insurance_annual_usd": 4208,
+   "salary_usd": 85660,
+   "occupation": "data scientist",
+   "length_confirmed": false,
+   "estimated": [
+    "insurance"
+   ],
+   "published_tuition_years": [],
+   "caveat": "Assumed to match the two-year MS in Computer Science.",
+   "sources": [
+    {
+     "title": "Estimate of expenses for I-20 requests 2026-27",
+     "url": "https://international.northeastern.edu/ogs/new-students/i-20-ds-2019-application/estimate-of-expenses-for-i-20-requests-2026-2027/"
+    },
+    {
+     "title": "Local wages: data scientists",
+     "url": "https://www.onetonline.org/link/localwages/15-2051.00"
+    }
+   ]
+  },
+  {
+   "code": "NEU_MSAI",
+   "university": "NEU",
+   "name": "MS Artificial Intelligence",
+   "field": "Artificial Intelligence",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 65407,
+   "living_monthly_usd": 3214,
+   "health_insurance_annual_usd": 4208,
+   "salary_usd": 85660,
+   "occupation": "data scientist",
+   "length_confirmed": false,
+   "estimated": [
+    "insurance"
+   ],
+   "published_tuition_years": [],
+   "caveat": "Assumed to match the two-year MS in Computer Science.",
+   "sources": [
+    {
+     "title": "Estimate of expenses for I-20 requests 2026-27",
+     "url": "https://international.northeastern.edu/ogs/new-students/i-20-ds-2019-application/estimate-of-expenses-for-i-20-requests-2026-2027/"
+    },
+    {
+     "title": "Local wages: data scientists",
+     "url": "https://www.onetonline.org/link/localwages/15-2051.00"
+    }
+   ]
+  },
+  {
+   "code": "NEU_MSCY",
+   "university": "NEU",
+   "name": "MS Cybersecurity",
+   "field": "Cybersecurity",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 64520,
+   "living_monthly_usd": 3214,
+   "health_insurance_annual_usd": 4208,
+   "salary_usd": 97810,
+   "occupation": "information security analyst",
+   "length_confirmed": false,
+   "estimated": [
+    "insurance"
+   ],
+   "published_tuition_years": [],
+   "caveat": "Assumed to match the two-year MS in Computer Science.",
+   "sources": [
+    {
+     "title": "Estimate of expenses for I-20 requests 2026-27",
+     "url": "https://international.northeastern.edu/ogs/new-students/i-20-ds-2019-application/estimate-of-expenses-for-i-20-requests-2026-2027/"
+    },
+    {
+     "title": "Local wages: information security analysts",
+     "url": "https://www.onetonline.org/link/localwages/15-1212.00"
+    }
+   ]
+  },
+  {
+   "code": "USC_MSADS",
+   "university": "USC",
+   "name": "MS Applied Data Science",
+   "field": "Data Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 97108,
+   "living_monthly_usd": 2702,
+   "health_insurance_annual_usd": 4334,
+   "salary_usd": 85660,
+   "occupation": "data scientist",
+   "length_confirmed": true,
+   "estimated": [
+    "books",
+    "food",
+    "personal"
+   ],
+   "published_tuition_years": [],
+   "caveat": "Costs are USC's plan for 32-unit engineering master's degrees. The published plan leaves out food.",
+   "sources": [
+    {
+     "title": "Tuition and fees for 32-unit master's programmes 2026-27",
+     "url": "https://viterbigradadmission.usc.edu/wp-content/uploads/2026/03/2026-2027-Tuition-and-Fees-32.pdf"
+    },
+    {
+     "title": "Local wages: data scientists",
+     "url": "https://www.onetonline.org/link/localwages/15-2051.00"
+    }
+   ]
+  },
+  {
+   "code": "UIUC_MSCS",
+   "university": "UIUC",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 98196,
+   "living_monthly_usd": 2411,
+   "health_insurance_annual_usd": 4208,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": false,
+   "estimated": [
+    "insurance"
+   ],
+   "published_tuition_years": [],
+   "caveat": "Uses the engineering college rate, because the cost page has no separate on-campus computer science row. Four terms is our assumption. Confirm the length with the department.",
+   "sources": [
+    {
+     "title": "Cost of attendance, international graduate, 2026-27",
+     "url": "https://cost.illinois.edu/Home/Cost/I/G/Compare/12/120268/120268"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  },
+  {
+   "code": "GT_MSCS",
+   "university": "GATECH",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 73823,
+   "living_monthly_usd": 2881,
+   "health_insurance_annual_usd": 4566,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": false,
+   "estimated": [],
+   "published_tuition_years": [],
+   "caveat": "Four terms is our assumption. Some students finish in three.",
+   "sources": [
+    {
+     "title": "Graduate costs",
+     "url": "https://finaid.gatech.edu/costs/graduate-costs"
+    },
+    {
+     "title": "Tuition and fee rates, Spring 2027",
+     "url": "https://bursar.gatech.edu/student/tuition/sp27/sp27_totals.pdf"
+    },
+    {
+     "title": "Tuition and fees, Spring 2027: mandatory insurance",
+     "url": "https://bursar.gatech.edu/Spring_2027"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  },
+  {
+   "code": "ASU_MSCS",
+   "university": "ASU",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 93614,
+   "living_monthly_usd": 3649,
+   "health_insurance_annual_usd": 3403,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": false,
+   "estimated": [],
+   "published_tuition_years": [
+    "2027-28"
+   ],
+   "caveat": "Base tuition rises 44% in 2027-28. Engineering programme fees are not on the page, so ask ASU about them. Four terms is our assumption. Confirm the length with the department.",
+   "sources": [
+    {
+     "title": "International student cost of college 2026-27",
+     "url": "https://admission.asu.edu/cost-aid/international"
+    },
+    {
+     "title": "ASU tuition update 2027-28",
+     "url": "https://students.asu.edu/yourtuition"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  },
+  {
+   "code": "USF_MSCS",
+   "university": "USF",
+   "name": "MS Computer Science",
+   "field": "Computer Science",
+   "duration_months": 21,
+   "terms": 4,
+   "tuition_total_usd": 66427,
+   "living_monthly_usd": 3211,
+   "health_insurance_annual_usd": 5478,
+   "salary_usd": 105210,
+   "occupation": "software developer",
+   "length_confirmed": false,
+   "estimated": [],
+   "published_tuition_years": [],
+   "caveat": "Four terms is our assumption, at 18 units a year.",
+   "sources": [
+    {
+     "title": "Tuition and fees 2026-27, College of Arts and Sciences",
+     "url": "https://myusf.usfca.edu/billing-tuition/tuition-fees"
+    },
+    {
+     "title": "Local wages: software developers",
+     "url": "https://www.onetonline.org/link/localwages/15-1252.00"
+    }
+   ]
+  }
+ ]
+}

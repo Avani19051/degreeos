@@ -1,0 +1,22 @@
+# Render blueprint: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: degreeos
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEMO_AUTH
+        value: "false"
+      # Leave any of these empty and the app still runs. See "Put it online" in the README.
+      - key: MONGO_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
